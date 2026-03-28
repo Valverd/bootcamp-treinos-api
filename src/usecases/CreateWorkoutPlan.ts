@@ -1,0 +1,99 @@
+import { NotFoundError } from "../errors/index.js";
+import { WeekDay } from "../generated/prisma/enums.js";
+import { prisma } from "../lib/db.js";
+
+interface InputDto {
+  userId: string;
+  name: string;
+  description?: string;
+  isActive?: boolean;
+  workoutDay: Array<{
+    name: string;
+    weekDay: WeekDay;
+    estimatedDurationInSeconds: number;
+    isRest: boolean;
+    workoutExercise: Array<{
+      name: string;
+      order: number;
+      sets: number;
+      reps: number;
+      restTimeInSeconds: number;
+    }>;
+  }>;
+}
+
+export interface OutputDto {
+  id: string;
+}
+
+export class CreateWorkoutPlan {
+  async execute(dto: InputDto) {
+
+    const existingworkoutPlan = await prisma.workoutPlan.findFirst({
+      where: {
+        isActive: true,
+      },
+    });
+
+    //Transaction = Atomicidade - Todas as operações devem ser realizadas ou nenhuma delas
+
+    return prisma.$transaction(async (tx) => {
+
+      if (existingworkoutPlan) {
+        await tx.workoutPlan.update({
+          where: {
+            id: existingworkoutPlan.id,
+          },
+          data: {
+            isActive: false,
+          },
+        });
+      }
+
+      const workoutPlan = await tx.workoutPlan.create({
+        data: {
+          name: dto.name,
+          description: dto.description,
+          userId: dto.userId,
+          isActive: dto.isActive ?? true,
+          workoutDay: {
+            create: dto.workoutDay.map((day) => ({
+              name: day.name,
+              weekDay: day.weekDay,
+              estimatedDurationInSeconds: day.estimatedDurationInSeconds,
+              isRest: day.isRest,
+              workoutExercise: {
+                create: day.workoutExercise.map((exercise) => ({
+                  name: exercise.name,
+                  order: exercise.order,
+                  sets: exercise.sets,
+                  reps: exercise.reps,
+                  restTimeInSeconds: exercise.restTimeInSeconds
+                }))
+              }
+            }))
+          }
+        }
+      });
+
+      const result = await tx.workoutPlan.findUnique({
+        where: {
+          id: workoutPlan.id,
+        },
+        include: {
+          workoutDay: {
+            include: {
+              workoutExercise: true,
+            }
+          }
+        }
+      });
+
+      if (!result) {
+        throw new NotFoundError("Workout plan not found");
+      }
+
+      return result
+    });
+  }
+}
