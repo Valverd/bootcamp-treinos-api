@@ -7,12 +7,12 @@ interface InputDto {
   name: string;
   description?: string;
   isActive?: boolean;
-  workoutDay: Array<{
+  workoutDays: Array<{
     name: string;
     weekDay: WeekDay;
     estimatedDurationInSeconds: number;
     isRest: boolean;
-    workoutExercise: Array<{
+    workoutExercises: Array<{
       name: string;
       order: number;
       sets: number;
@@ -56,14 +56,14 @@ export class CreateWorkoutPlan {
           description: dto.description,
           userId: dto.userId,
           isActive: dto.isActive ?? true,
-          workoutDay: {
-            create: dto.workoutDay.map((day) => ({
+          workoutDays: {
+            create: dto.workoutDays.map((day) => ({
               name: day.name,
               weekDay: day.weekDay,
               estimatedDurationInSeconds: day.estimatedDurationInSeconds,
               isRest: day.isRest,
-              workoutExercise: {
-                create: day.workoutExercise.map((exercise) => ({
+              workoutExercises: {
+                create: day.workoutExercises.map((exercise) => ({
                   name: exercise.name,
                   order: exercise.order,
                   sets: exercise.sets,
@@ -81,9 +81,9 @@ export class CreateWorkoutPlan {
           id: workoutPlan.id,
         },
         include: {
-          workoutDay: {
+          workoutDays: {
             include: {
-              workoutExercise: true,
+              workoutExercises: true,
             }
           }
         }

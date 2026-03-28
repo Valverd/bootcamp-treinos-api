@@ -8,14 +8,10 @@ import {
   validatorCompiler,
   ZodTypeProvider,
 } from "fastify-type-provider-zod";
-import z from "zod";
 import { auth } from "./lib/auth.js";
 import fastifyCors from "@fastify/cors";
 import fastifyApiReference from "@scalar/fastify-api-reference";
-import { WeekDay } from "./generated/prisma/enums.js";
-import { CreateWorkoutPlan } from "./usecases/CreateWorkoutPlan.js";
-import { fromNodeHeaders } from "better-auth/node";
-import { NotFoundError } from "./errors/index.js";
+import { workoutPlanRoutes } from "./routes/workout-plan.js";
 
 const fastify = Fastify({
   logger: true,
@@ -59,101 +55,11 @@ await fastify.register(fastifyApiReference, {
   }
 });
 
-fastify.withTypeProvider<ZodTypeProvider>().route({
-  method: "POST",
-  url: "/workout-plans",
-  schema: {
-    body: z.object({
-      name: z.string().trim().min(1, { message: "Name is required" }),
-      workoutDay: z.array(z.object({
-        name: z.string(),
-        weekDay: z.enum(WeekDay),
-        isRest: z.boolean().default(false),
-        estimatedDurationInSeconds: z.number().min(1),
-        workoutExercise: z.array(z.object({
-          order: z.number().min(0),
-          name: z.string().trim().min(1),
-          sets: z.number().min(1),
-          reps: z.number().min(1),
-          restTimeInSeconds: z.number().min(1),
-        })),
-      })),
-    }),
-    response: {
-      201: z.object({
-        id: z.uuid(),
-        name: z.string(),
-        workoutDay: z.array(z.object({
-          id: z.string(),
-          name: z.string(),
-          weekDay: z.enum(WeekDay),
-          isRest: z.boolean(),
-          estimatedDurationInSeconds: z.number(),
-          workoutExercise: z.array(z.object({
-            id: z.string(),
-            order: z.number(),
-            name: z.string(),
-            sets: z.number(),
-            reps: z.number(),
-            restTimeInSeconds: z.number(),
-          })),
-        })),
-      }),
-      400: z.object({
-        error: z.string(),
-        code: z.string(),
-      }),
-      401: z.object({
-        error: z.string(),
-        code: z.string(),
-      }),
-      404: z.object({
-        error: z.string(),
-        code: z.string(),
-      }),
-      500: z.object({
-        error: z.string(),
-        code: z.string(),
-      }),
-    },
-  },
+// RESTful
+// Routes
 
-  handler: async (request, reply) => {
-    try {
-      const session = await auth.api.getSession({
-        headers: fromNodeHeaders(request.headers),
-      })
-
-      if (!session) {
-        return reply.status(401).send({
-          error: "Unauthorized",
-          code: "UNAUTHORIZED",
-        });
-      }
-
-      const createWorkoutPlan = new CreateWorkoutPlan();
-      const result = await createWorkoutPlan.execute({
-        userId: session.user.id,
-        name: request.body.name,
-        workoutDay: request.body.workoutDay
-      });
-
-      return reply.status(201).send(result)
-    }
-    catch (error) {
-      fastify.log.error("Error creating workout plan:", error as undefined);
-      if (error instanceof NotFoundError) {
-        return reply.status(404).send({
-          error: error.message,
-          code: "NOT_FOUND"
-        });
-      }
-      return reply.status(500).send({
-        error: "Internal server error",
-        code: "INTERNAL_SERVER_ERROR"
-      });
-    }
-  },
+await fastify.register(workoutPlanRoutes, {
+  prefix: "/workout-plans"
 });
 
 fastify.withTypeProvider<ZodTypeProvider>().route({

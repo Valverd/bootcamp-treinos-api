@@ -1,0 +1,48 @@
+import { z } from "zod";
+import { WeekDay } from "../generated/prisma/browser.js";
+
+export const ErrorSchema = z.object({
+    error: z.string(),
+    code: z.string(),
+})
+
+export const WorkoutPlanSchema = z.object({
+    id: z.string().uuid(),
+    name: z.string(),
+    workoutDays: z.array(z.object({
+        id: z.string(),
+        name: z.string(),
+        weekDay: z.enum(WeekDay),
+        isRest: z.boolean(),
+        estimatedDurationInSeconds: z.number(),
+        workoutExercises: z.array(z.object({
+            id: z.string(),
+            order: z.number(),
+            name: z.string(),
+            sets: z.number(),
+            reps: z.number(),
+            restTimeInSeconds: z.number(),
+        })),
+    })),
+})
+
+export const WorkoutExerciseCreateSchema = z.object({
+    order: z.number(),
+    name: z.string(),
+    sets: z.number(),
+    reps: z.number(),
+    restTimeInSeconds: z.number(),
+})
+
+export const WorkoutDayCreateSchema = z.object({
+    name: z.string(),
+    weekDay: z.enum(WeekDay),
+    isRest: z.boolean(),
+    estimatedDurationInSeconds: z.number(),
+    workoutExercises: z.array(WorkoutExerciseCreateSchema),
+})
+
+export const WorkoutPlanCreateSchema = z.object({
+    name: z.string(),
+    workoutDays: z.array(WorkoutDayCreateSchema),
+})
