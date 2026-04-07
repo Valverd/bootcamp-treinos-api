@@ -12,6 +12,7 @@ import { auth } from "./lib/auth.js";
 import fastifyCors from "@fastify/cors";
 import fastifyApiReference from "@scalar/fastify-api-reference";
 import { workoutPlanRoutes } from "./routes/workout-plan.js";
+import { homeRoutes } from "./routes/home.js";
 
 const fastify = Fastify({
   logger: true,
@@ -35,7 +36,7 @@ await fastify.register(fastifySwagger, {
 await fastify.register(fastifyCors, {
   origin: ["http://localhost:3000"],
   credentials: true,
-})
+});
 
 await fastify.register(fastifyApiReference, {
   routePrefix: "/docs",
@@ -50,16 +51,20 @@ await fastify.register(fastifyApiReference, {
         title: "Better Auth API",
         slug: "better-auth-api",
         url: "/api/auth/open-api/generate-schema",
-      }
-    ]
-  }
+      },
+    ],
+  },
 });
 
 // RESTful
 // Routes
 
 await fastify.register(workoutPlanRoutes, {
-  prefix: "/workout-plan"
+  prefix: "/workout-plan",
+});
+
+await fastify.register(homeRoutes, {
+  prefix: "/home",
 });
 
 fastify.withTypeProvider<ZodTypeProvider>().route({
@@ -105,12 +110,11 @@ fastify.route({
       fastify.log.error("Authentication Error:");
       reply.status(500).send({
         error: "Internal authentication error",
-        code: "AUTH_FAILURE"
+        code: "AUTH_FAILURE",
       });
     }
-  }
+  },
 });
-
 
 try {
   await fastify.listen({ port: Number(process.env.PORT) });
