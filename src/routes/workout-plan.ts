@@ -82,7 +82,7 @@ export const workoutPlanRoutes = async (fastify: FastifyInstance) => {
         method: "POST",
         url: "/:workoutPlanId/days/:workoutDayId/sessions",
         schema: {
-            tags: ["Workout Session"],
+            tags: ["Workout Plan"],
             summary: "Start a workout session for a specific workout day",
             description: "Start a workout session for a specific workout day. The user must be authenticated and have the necessary permissions to start a session.",
             params: StartWorkoutSessionParamsSchema,
@@ -162,7 +162,7 @@ export const workoutPlanRoutes = async (fastify: FastifyInstance) => {
         method: "PATCH",
         url: "/:workoutPlanId/days/:workoutDayId/sessions/:sessionId",
         schema: {
-            tags: ["Workout Session"],
+            tags: ["Workout Plan"],
             summary: "Update a workout session",
             description: "Update a workout session (e.g., mark as completed). The user must be authenticated and be the owner of the workout plan.",
             params: UpdateWorkoutSessionParamsSchema,

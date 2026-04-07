@@ -55,6 +55,10 @@ export class UpdateWorkoutSession {
       throw new NotFoundError("Workout session not found");
     }
 
+    if (session.completedAt) {
+      throw new ForbiddenError("Cannot update a session that is already completed");
+    }
+
     // Update the session
     const updatedSession = await prisma.workoutSession.update({
       where: { id: dto.sessionId },
