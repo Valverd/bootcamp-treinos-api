@@ -59,7 +59,7 @@ await fastify.register(fastifyApiReference, {
 // Routes
 
 await fastify.register(workoutPlanRoutes, {
-  prefix: "/workout-plans"
+  prefix: "/workout-plan"
 });
 
 fastify.withTypeProvider<ZodTypeProvider>().route({

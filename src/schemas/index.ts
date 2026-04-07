@@ -38,6 +38,7 @@ export const WorkoutDayCreateSchema = z.object({
     name: z.string(),
     weekDay: z.enum(WeekDay),
     isRest: z.boolean(),
+    coverImageUrl: z.string().optional(),
     estimatedDurationInSeconds: z.number(),
     workoutExercises: z.array(WorkoutExerciseCreateSchema),
 })
@@ -45,4 +46,14 @@ export const WorkoutDayCreateSchema = z.object({
 export const WorkoutPlanCreateSchema = z.object({
     name: z.string(),
     workoutDays: z.array(WorkoutDayCreateSchema),
+})
+
+// Schemas para Workout Session
+export const StartWorkoutSessionParamsSchema = z.object({
+    workoutPlanId: z.string().uuid(),
+    workoutDayId: z.string().uuid(),
+})
+
+export const StartWorkoutSessionResponseSchema = z.object({
+    userWorkoutSessionId: z.string().uuid(),
 })

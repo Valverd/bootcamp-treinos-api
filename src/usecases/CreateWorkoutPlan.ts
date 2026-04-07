@@ -12,6 +12,7 @@ interface InputDto {
     weekDay: WeekDay;
     estimatedDurationInSeconds: number;
     isRest: boolean;
+    coverImageUrl?: string;
     workoutExercises: Array<{
       name: string;
       order: number;
@@ -24,10 +25,36 @@ interface InputDto {
 
 export interface OutputDto {
   id: string;
+  name: string;
+  description: string | null;
+  userId: string;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  workoutDays: Array<{
+    id: string;
+    name: string;
+    weekDay: WeekDay;
+    estimatedDurationInSeconds: number;
+    isRest: boolean;
+    coverImageUrl: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+    workoutExercises: Array<{
+      id: string;
+      name: string;
+      order: number;
+      sets: number;
+      reps: number;
+      restTimeInSeconds: number;
+      createdAt: Date;
+      updatedAt: Date;
+    }>;
+  }>;
 }
 
 export class CreateWorkoutPlan {
-  async execute(dto: InputDto) {
+  async execute(dto: InputDto): Promise<OutputDto> {
 
     const existingworkoutPlan = await prisma.workoutPlan.findFirst({
       where: {
@@ -62,6 +89,7 @@ export class CreateWorkoutPlan {
               weekDay: day.weekDay,
               estimatedDurationInSeconds: day.estimatedDurationInSeconds,
               isRest: day.isRest,
+              coverImageUrl: day.coverImageUrl,
               workoutExercises: {
                 create: day.workoutExercises.map((exercise) => ({
                   name: exercise.name,
