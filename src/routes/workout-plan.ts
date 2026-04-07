@@ -7,10 +7,14 @@ import {
 } from "../errors/index.js";
 import { CreateWorkoutPlan, OutputDto } from "../usecases/CreateWorkoutPlan.js";
 import { StartWorkoutSession } from "../usecases/StartWorkoutSession.js";
+import { UpdateWorkoutSession } from "../usecases/UpdateWorkoutSession.js";
 import {
     ErrorSchema,
     StartWorkoutSessionParamsSchema,
     StartWorkoutSessionResponseSchema,
+    UpdateWorkoutSessionParamsSchema,
+    UpdateWorkoutSessionBodySchema,
+    UpdateWorkoutSessionResponseSchema,
     WorkoutPlanCreateSchema,
     WorkoutPlanSchema,
 } from "../schemas/index.js";
@@ -143,6 +147,78 @@ export const workoutPlanRoutes = async (fastify: FastifyInstance) => {
                     return reply.status(409).send({
                         error: error.message,
                         code: "WORKOUT_SESSION_ALREADY_STARTED",
+                    });
+                }
+
+                return reply.status(500).send({
+                    error: "Internal server error",
+                    code: "INTERNAL_SERVER_ERROR",
+                });
+            }
+        },
+    });
+
+    fastify.withTypeProvider<ZodTypeProvider>().route({
+        method: "PATCH",
+        url: "/:workoutPlanId/days/:workoutDayId/sessions/:sessionId",
+        schema: {
+            tags: ["Workout Session"],
+            summary: "Update a workout session",
+            description: "Update a workout session (e.g., mark as completed). The user must be authenticated and be the owner of the workout plan.",
+            params: UpdateWorkoutSessionParamsSchema,
+            body: UpdateWorkoutSessionBodySchema,
+            response: {
+                200: UpdateWorkoutSessionResponseSchema,
+                400: ErrorSchema,
+                401: ErrorSchema,
+                403: ErrorSchema,
+                404: ErrorSchema,
+                500: ErrorSchema,
+            },
+        },
+
+        handler: async (request, reply) => {
+            try {
+                const session = await auth.api.getSession({
+                    headers: fromNodeHeaders(request.headers),
+                });
+
+                if (!session) {
+                    return reply.status(401).send({
+                        error: "Unauthorized",
+                        code: "UNAUTHORIZED",
+                    });
+                }
+
+                const updateWorkoutSession = new UpdateWorkoutSession();
+                const result = await updateWorkoutSession.execute({
+                    userId: session.user.id,
+                    workoutPlanId: request.params.workoutPlanId,
+                    workoutDayId: request.params.workoutDayId,
+                    sessionId: request.params.sessionId,
+                    completedAt: new Date(request.body.completedAt),
+                });
+
+                return reply.status(200).send({
+                    id: result.id,
+                    completedAt: result.completedAt.toISOString(),
+                    startedAt: result.startedAt.toISOString(),
+                });
+            }
+            catch (error) {
+                fastify.log.error("Error updating workout session:", error as undefined);
+
+                if (error instanceof NotFoundError) {
+                    return reply.status(404).send({
+                        error: error.message,
+                        code: "NOT_FOUND",
+                    });
+                }
+
+                if (error instanceof ForbiddenError) {
+                    return reply.status(403).send({
+                        error: error.message,
+                        code: "FORBIDDEN",
                     });
                 }
 

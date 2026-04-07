@@ -79,3 +79,32 @@ The Prisma client is generated to `src/generated/prisma/` (configured in `prisma
 - `import { WeekDay } from "./generated/prisma/enums.js"`
 
 TypeScript uses `"moduleResolution": "nodenext"` - all imports need `.js` extensions even for `.ts` files.
+
+## Git Workflow
+
+### Conventional Commits
+
+Sempre usar **Conventional Commits** para mensagens de commit. Formato:
+
+```
+<type>(<scope>): <description>
+
+[body]
+
+[footer]
+```
+
+**Tipos comuns:**
+- `feat`: Nova funcionalidade
+- `fix`: Correção de bug
+- `chore`: Tarefas de manutenção (build, deps, config)
+- `docs`: Documentação
+- `refactor`: Refatoração de código
+- `test`: Testes
+- `style`: Formatação (espaços, ponto-e-vírgula, etc.)
+
+**Exemplos:**
+- `feat: add endpoint to start workout session`
+- `fix(workout-plan): validate active plan before starting session`
+- `chore: add coverImageUrl to workout day schema`
+- `docs: update API examples in CLAUDE.md`
