@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc.js";
 
-import { NotFoundError } from "../errors/index.js";
+import { ForbiddenError, NotFoundError } from "../errors/index.js";
 import { prisma } from "../lib/db.js";
 import { WeekDay } from "../generated/prisma/client.js";
 
@@ -44,7 +44,7 @@ export class GetHomeData {
     const weekStart = targetDate.startOf("week"); // Sunday 00:00:00 UTC
     const weekEnd = targetDate.endOf("week"); // Saturday 23:59:59 UTC
 
-    // Find active workout plan for the user
+    // Find active workout plan for the user and verify ownership
     const activeWorkoutPlan = await prisma.workoutPlan.findFirst({
       where: {
         userId: dto.userId,
@@ -61,6 +61,11 @@ export class GetHomeData {
 
     if (!activeWorkoutPlan) {
       throw new NotFoundError("No active workout plan found");
+    }
+
+    // Verify ownership (double-check even though we filtered by userId)
+    if (activeWorkoutPlan.userId !== dto.userId) {
+      throw new ForbiddenError("Only the owner can view this home data");
     }
 
     // Get today's workout day based on the target date

@@ -109,3 +109,58 @@ export const GetHomeDataResponseSchema = z.object({
   workoutStreak: z.number(),
   consistencyByDay: z.record(z.string(), ConsistencyDaySchema),
 });
+
+// Schemas for Get Workout Plan by ID
+export const GetWorkoutPlanByIdParamsSchema = z.object({
+  id: z.string().uuid(),
+});
+
+export const WorkoutDaySummarySchema = z.object({
+  id: z.string().uuid(),
+  weekDay: z.enum(WeekDay),
+  name: z.string(),
+  isRest: z.boolean(),
+  coverImageUrl: z.string().optional(),
+  estimatedDurationInSeconds: z.number(),
+  exercisesCount: z.number(),
+});
+
+export const GetWorkoutPlanByIdResponseSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+  workoutDays: z.array(WorkoutDaySummarySchema),
+});
+
+// Schemas for Get Workout Day by ID
+export const GetWorkoutDayByIdParamsSchema = z.object({
+  id: z.string().uuid(),
+  dayId: z.string().uuid(),
+});
+
+export const WorkoutExerciseSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+  order: z.number(),
+  workoutDayId: z.string().uuid(),
+  sets: z.number(),
+  reps: z.number(),
+  restTimeInSeconds: z.number(),
+});
+
+export const WorkoutSessionSchema = z.object({
+  id: z.string().uuid(),
+  workoutDayId: z.string().uuid(),
+  startedAt: z.string().datetime().optional(),
+  completedAt: z.string().datetime().optional(),
+});
+
+export const GetWorkoutDayByIdResponseSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+  isRest: z.boolean(),
+  coverImageUrl: z.string().optional(),
+  estimatedDurationInSeconds: z.number(),
+  exercises: z.array(WorkoutExerciseSchema),
+  weekDay: z.enum(WeekDay),
+  sessions: z.array(WorkoutSessionSchema),
+});
