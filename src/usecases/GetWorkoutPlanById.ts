@@ -1,27 +1,6 @@
 import { ForbiddenError, NotFoundError } from "../errors/index.js";
 import { prisma } from "../lib/db.js";
-import { WeekDay } from "../generated/prisma/client.js";
-
-interface InputDto {
-  userId: string;
-  workoutPlanId: string;
-}
-
-interface WorkoutDaySummary {
-  id: string;
-  weekDay: WeekDay;
-  name: string;
-  isRest: boolean;
-  coverImageUrl?: string;
-  estimatedDurationInSeconds: number;
-  exercisesCount: number;
-}
-
-export interface OutputDto {
-  id: string;
-  name: string;
-  workoutDays: WorkoutDaySummary[];
-}
+import { InputDto, OutputDto } from "../types/GetWorkoutPlanById.types.js";
 
 export class GetWorkoutPlanById {
   async execute(dto: InputDto): Promise<OutputDto> {

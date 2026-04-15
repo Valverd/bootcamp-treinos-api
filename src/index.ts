@@ -13,6 +13,7 @@ import fastifyCors from "@fastify/cors";
 import fastifyApiReference from "@scalar/fastify-api-reference";
 import { workoutPlanRoutes } from "./routes/workout-plan.js";
 import { homeRoutes } from "./routes/home.js";
+import { statsRoutes } from "./routes/stats.js";
 
 const fastify = Fastify({
   logger: true,
@@ -65,6 +66,10 @@ await fastify.register(workoutPlanRoutes, {
 
 await fastify.register(homeRoutes, {
   prefix: "/home",
+});
+
+await fastify.register(statsRoutes, {
+  prefix: "/stats",
 });
 
 fastify.withTypeProvider<ZodTypeProvider>().route({

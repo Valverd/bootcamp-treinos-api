@@ -5,11 +5,13 @@ import {
   WorkoutPlanNotActiveError,
   WorkoutSessionAlreadyStartedError,
 } from "../errors/index.js";
-import { CreateWorkoutPlan, OutputDto } from "../usecases/CreateWorkoutPlan.js";
+import { CreateWorkoutPlan } from "../usecases/CreateWorkoutPlan.js";
+import { OutputDto as CreateWorkoutPlanOutputDto } from "../types/CreateWorkoutPlan.types.js";
 import { StartWorkoutSession } from "../usecases/StartWorkoutSession.js";
 import { UpdateWorkoutSession } from "../usecases/UpdateWorkoutSession.js";
 import { GetWorkoutPlanById } from "../usecases/GetWorkoutPlanById.js";
 import { GetWorkoutDayById } from "../usecases/GetWorkoutDayById.js";
+import { ListWorkoutPlans } from "../usecases/ListWorkoutPlans.js";
 import {
   ErrorSchema,
   StartWorkoutSessionParamsSchema,
@@ -23,12 +25,87 @@ import {
   GetWorkoutPlanByIdResponseSchema,
   GetWorkoutDayByIdParamsSchema,
   GetWorkoutDayByIdResponseSchema,
+  ListWorkoutPlansQuerySchema,
+  ListWorkoutPlansResponseSchema,
 } from "../schemas/index.js";
 import { ZodTypeProvider } from "fastify-type-provider-zod";
 import { fromNodeHeaders } from "better-auth/node";
 import { auth } from "../lib/auth.js";
 
 export const workoutPlanRoutes = async (fastify: FastifyInstance) => {
+  fastify.withTypeProvider<ZodTypeProvider>().route({
+    method: "GET",
+    url: "/",
+    schema: {
+      tags: ["Workout Plan"],
+      summary: "List workout plans",
+      description:
+        "Returns a list of workout plans for the authenticated user. Optionally filter by active status using the 'active' query parameter.",
+      querystring: ListWorkoutPlansQuerySchema,
+      response: {
+        200: ListWorkoutPlansResponseSchema,
+        400: ErrorSchema,
+        401: ErrorSchema,
+        500: ErrorSchema,
+      },
+    },
+
+    handler: async (request, reply) => {
+      try {
+        const session = await auth.api.getSession({
+          headers: fromNodeHeaders(request.headers),
+        });
+
+        if (!session) {
+          return reply.status(401).send({
+            error: "Unauthorized",
+            code: "UNAUTHORIZED",
+          });
+        }
+
+        const listWorkoutPlans = new ListWorkoutPlans();
+        const result = await listWorkoutPlans.execute({
+          userId: session.user.id,
+          active: request.query.active,
+        });
+
+        return reply.status(200).send({
+          workoutPlans: result.workoutPlans.map((plan) => ({
+            id: plan.id,
+            name: plan.name,
+            description: plan.description,
+            isActive: plan.isActive,
+            createdAt: plan.createdAt.toISOString(),
+            updatedAt: plan.updatedAt.toISOString(),
+            workoutDaysCount: plan.workoutDaysCount,
+            workoutDays: plan.workoutDays.map((day) => ({
+              id: day.id,
+              name: day.name,
+              isRest: day.isRest,
+              weekDay: day.weekDay,
+              estimatedDurationInSeconds: day.estimatedDurationInSeconds,
+              coverImageUrl: day.coverImageUrl,
+              workoutExercises: day.workoutExercises.map((exercise) => ({
+                id: exercise.id,
+                name: exercise.name,
+                order: exercise.order,
+                sets: exercise.sets,
+                reps: exercise.reps,
+                restTimeInSeconds: exercise.restTimeInSeconds,
+              })),
+            })),
+          })),
+        });
+      } catch (error) {
+        fastify.log.error("Error listing workout plans:", error as undefined);
+        return reply.status(500).send({
+          error: "Internal server error",
+          code: "INTERNAL_SERVER_ERROR",
+        });
+      }
+    },
+  });
+
   fastify.withTypeProvider<ZodTypeProvider>().route({
     method: "POST",
     url: "/create",
@@ -61,7 +138,7 @@ export const workoutPlanRoutes = async (fastify: FastifyInstance) => {
         }
 
         const createWorkoutPlan = new CreateWorkoutPlan();
-        const result: OutputDto = await createWorkoutPlan.execute({
+        const result: CreateWorkoutPlanOutputDto = await createWorkoutPlan.execute({
           userId: session.user.id,
           name: request.body.name,
           workoutDays: request.body.workoutDays,

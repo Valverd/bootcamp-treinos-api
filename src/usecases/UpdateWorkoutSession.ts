@@ -1,19 +1,6 @@
 import { ForbiddenError, NotFoundError } from "../errors/index.js";
 import { prisma } from "../lib/db.js";
-
-interface InputDto {
-  userId: string;
-  workoutPlanId: string;
-  workoutDayId: string;
-  sessionId: string;
-  completedAt: Date;
-}
-
-export interface OutputDto {
-  id: string;
-  completedAt: Date;
-  startedAt: Date;
-}
+import { InputDto, OutputDto } from "../types/UpdateWorkoutSession.types.js";
 
 export class UpdateWorkoutSession {
   async execute(dto: InputDto): Promise<OutputDto> {

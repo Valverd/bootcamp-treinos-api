@@ -4,39 +4,15 @@ import utc from "dayjs/plugin/utc.js";
 import { ForbiddenError, NotFoundError } from "../errors/index.js";
 import { prisma } from "../lib/db.js";
 import { WeekDay } from "../generated/prisma/client.js";
+import {
+  InputDto,
+  OutputDto,
+  ConsistencyDay,
+  TodayWorkoutDay,
+} from "../types/GetHomeData.types.js";
 
 // Extend dayjs with UTC plugin
 dayjs.extend(utc);
-
-interface InputDto {
-  userId: string;
-  date: string; // YYYY-MM-DD
-}
-
-interface ConsistencyDay {
-  workoutDayCompleted: boolean;
-  workoutDayStarted: boolean;
-}
-
-interface TodayWorkoutDay {
-  workoutPlanId: string;
-  id: string;
-  name: string;
-  isRest: boolean;
-  weekDay: WeekDay;
-  estimatedDurationInSeconds: number;
-  coverImageUrl?: string;
-  exercisesCount: number;
-}
-
-export interface OutputDto {
-  activeWorkoutPlanId: string;
-  todayWorkoutDay: TodayWorkoutDay;
-  workoutStreak: number;
-  consistencyByDay: {
-    [key: string]: ConsistencyDay;
-  };
-}
 
 export class GetHomeData {
   async execute(dto: InputDto): Promise<OutputDto> {

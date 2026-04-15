@@ -1,15 +1,6 @@
 import { ForbiddenError, NotFoundError, WorkoutPlanNotActiveError, WorkoutSessionAlreadyStartedError } from "../errors/index.js";
 import { prisma } from "../lib/db.js";
-
-interface InputDto {
-  userId: string;
-  workoutPlanId: string;
-  workoutDayId: string;
-}
-
-export interface OutputDto {
-  userWorkoutSessionId: string;
-}
+import { InputDto, OutputDto } from "../types/StartWorkoutSession.types.js";
 
 export class StartWorkoutSession {
   async execute(dto: InputDto): Promise<OutputDto> {

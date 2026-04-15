@@ -1,57 +1,6 @@
 import { NotFoundError } from "../errors/index.js";
-import { WeekDay } from "../generated/prisma/enums.js";
 import { prisma } from "../lib/db.js";
-
-interface InputDto {
-  userId: string;
-  name: string;
-  description?: string;
-  isActive?: boolean;
-  workoutDays: Array<{
-    name: string;
-    weekDay: WeekDay;
-    estimatedDurationInSeconds: number;
-    isRest: boolean;
-    coverImageUrl?: string;
-    workoutExercises: Array<{
-      name: string;
-      order: number;
-      sets: number;
-      reps: number;
-      restTimeInSeconds: number;
-    }>;
-  }>;
-}
-
-export interface OutputDto {
-  id: string;
-  name: string;
-  description: string | null;
-  userId: string;
-  isActive: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-  workoutDays: Array<{
-    id: string;
-    name: string;
-    weekDay: WeekDay;
-    estimatedDurationInSeconds: number;
-    isRest: boolean;
-    coverImageUrl: string | null;
-    createdAt: Date;
-    updatedAt: Date;
-    workoutExercises: Array<{
-      id: string;
-      name: string;
-      order: number;
-      sets: number;
-      reps: number;
-      restTimeInSeconds: number;
-      createdAt: Date;
-      updatedAt: Date;
-    }>;
-  }>;
-}
+import { InputDto, OutputDto } from "../types/CreateWorkoutPlan.types.js";
 
 export class CreateWorkoutPlan {
   async execute(dto: InputDto): Promise<OutputDto> {
